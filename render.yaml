@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: fayez-chess
+    runtime: node
+    plan: free
+    rootDir: chess
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.15.0

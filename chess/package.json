@@ -4,9 +4,21 @@
   "description": "Futuristic multiplayer chess game",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
-  "keywords": ["chess", "multiplayer", "game"],
+  "keywords": [
+    "chess",
+    "multiplayer",
+    "game"
+  ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "socket.io": "4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.4"
+  }
 }

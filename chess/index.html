@@ -1242,6 +1242,7 @@
             border-color: #666;
         }
     </style>
+    <link rel="stylesheet" href="./online.css">
 </head>
 <body>
     <div class="bg-grid"></div>
@@ -1308,9 +1309,55 @@
                     </div>
                 </div>
 
-                <button class="btn" onclick="startLocalGame()">START GAME</button>
+                <div class="online-options"><button class="btn" onclick="startLocalGame()">START GAME</button><button class="btn btn-pink" id="onlineOpen">ONLINE MULTIPLAYER</button></div>
             </div>
         </div>
+
+        <section class="lobby online-lobby" id="onlineLobby" hidden aria-labelledby="onlineTitle">
+            <h2 id="onlineTitle">ONLINE MULTIPLAYER</h2>
+            <div id="onlineSetup">
+                <div class="online-options">
+                    <button class="control-btn" id="onlineCreateTab" aria-pressed="true">Create Room</button>
+                    <button class="control-btn" id="onlineJoinTab" aria-pressed="false">Join Room</button>
+                </div>
+                <form id="onlineForm">
+                    <label>Nickname <input id="onlineName" required maxlength="24" autocomplete="off" placeholder="Enter nickname"></label>
+                    <div id="onlineHost" class="online-fields">
+                        <label>Play as
+                            <select id="onlineColor"><option value="random">Random</option><option value="w">White</option><option value="b">Black</option></select>
+                        </label>
+                        <label>Time control
+                            <select id="onlineTime">
+                                <option value="unlimited">Unlimited</option>
+                                <option value="1">1 minute</option><option value="3">3 minutes</option>
+                                <option value="5" selected>5 minutes</option><option value="10">10 minutes</option>
+                                <option value="15">15 minutes</option><option value="30">30 minutes</option>
+                                <option value="3+2">3 min + 2 sec</option><option value="5+3">5 min + 3 sec</option>
+                                <option value="10+5">10 min + 5 sec</option>
+                            </select>
+                        </label>
+                        <small>Added seconds are credited after each move.</small>
+                    </div>
+                    <label id="onlineCodeField" hidden>Room code <input id="onlineCode" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="characters" disabled></label>
+                    <div class="online-options">
+                        <button class="btn" id="onlineSubmit">Create Room</button>
+                        <button class="control-btn" type="button" id="onlineBack">Back</button>
+                    </div>
+                </form>
+            </div>
+            <div id="onlineWaiting" hidden>
+                <p>Waiting for your friend to join</p>
+                <label>Room code <input id="onlineRoomCode" readonly aria-label="Room code"></label>
+                <p id="onlineWaitingDetails"></p>
+                <div class="online-options">
+                    <button class="control-btn" id="onlineCopyCode">Copy code</button>
+                    <button class="control-btn" id="onlineCopyLink">Copy invitation link</button>
+                    <button class="control-btn" id="onlineLeaveLobby">Leave room</button>
+                </div>
+            </div>
+            <p id="onlineLobbyMessage" role="status"></p>
+        </section>
+
 
         <!-- Game area -->
         <div class="board-section" id="gameArea">
@@ -1352,6 +1399,19 @@
                             <input type="checkbox" id="autoFlipCheckbox" checked onchange="toggleAutoFlip()">
                             <span>Auto-flip</span>
                         </label>
+                    </div>
+
+                    <div id="onlineMatch" hidden>
+                        <p id="onlineOpponent" role="status"></p>
+                        <div class="online-options">
+                            <button class="control-btn" id="onlineResign">Resign</button>
+                            <button class="control-btn" id="onlineOffer">Offer draw</button>
+                            <button class="control-btn" id="onlineAccept" hidden>Accept draw</button>
+                            <button class="control-btn" id="onlineDecline" hidden>Decline draw</button>
+                            <button class="control-btn" id="onlineRematch" hidden>Rematch</button>
+                            <button class="control-btn" id="onlineLeaveMatch">Leave room</button>
+                        </div>
+                        <p id="onlineMatchMessage" role="status"></p>
                     </div>
 
                     <div class="panel-title">MOVES</div>
@@ -1942,6 +2002,7 @@
         }
 
         function getLegalMoves(row, col) {
+            if (window.onlineChess?.active()) return onlineChess.legal(row, col);
             const piece = gameState.board[row][col];
             if (!piece) return [];
 
@@ -2091,10 +2152,12 @@
         }
 
         function isInCheck(color) {
+            if (window.onlineChess?.active()) return onlineChess.check(color);
             return isKingInCheck(gameState.board, color === 'white');
         }
 
         function onSquareClick(row, col) {
+            if (window.onlineChess?.active() && !onlineChess.canMove()) return;
             if (gameState.isGameOver) return;
             if (isDragging) return; // Don't handle clicks during drag
 
@@ -2125,6 +2188,7 @@
 
         // New mouse-based drag system
         function onPieceMouseDown(e, row, col, piece) {
+            if (window.onlineChess?.active() && !onlineChess.canMove()) return;
             if (e.button !== 0) return; // Only left click
             if (gameState.isGameOver) return;
 
@@ -2328,6 +2392,7 @@
         }
 
         function makeMove(from, to, castle, promotion, enPassant) {
+            if (window.onlineChess?.active()) return onlineChess.move(from, to, promotion);
             const piece = gameState.board[from.row][from.col];
             const isWhite = piece === piece.toUpperCase();
             const capturedPiece = gameState.board[to.row][to.col];
@@ -2691,11 +2756,12 @@
         }
 
         function requestRematch() {
+            if (window.onlineChess?.active()) return onlineChess.action('rematch');
             closeModal();
             resetGame();
         }
 
-        function newGame() { location.reload(); }
+        function newGame() { if (window.onlineChess?.active()) onlineChess.action('leave'); else location.reload(); }
 
         function closeModal() { document.getElementById('gameOverModal').classList.remove('active'); }
 
@@ -2806,5 +2872,6 @@
             }
         }
     </script>
+    <script src="./online.js"></script>
 </body>
 </html>

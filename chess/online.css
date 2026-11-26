@@ -1,0 +1,65 @@
+[hidden] { display: none !important; }
+
+.online-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+.online-lobby { text-align: center; }
+.online-lobby form, .online-fields {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+}
+.online-lobby label {
+    display: grid;
+    gap: 6px;
+    color: #00f5ff;
+    justify-items: center;
+}
+.online-lobby input, .online-lobby select {
+    border: 1px solid #00f5ff80;
+    border-radius: 8px;
+    color: #fff;
+    background: #10101c;
+    font: inherit;
+    font-size: 1rem;
+    padding: 9px 12px;
+    width: min(100%, 17rem);
+}
+#onlineCode, #onlineRoomCode {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+}
+.online-options [aria-pressed="true"] { border-color: #00f5ff; color: #00f5ff; }
+#onlineWaiting p, #onlineLobbyMessage { margin: 14px 0; }
+#onlineWaiting input { font-size: 1.4rem; }
+#onlineMatch .online-options { justify-content: flex-start; }
+#onlineOpponent, #onlineMatchMessage { margin: 8px 0; font-size: .85rem; overflow-wrap: anywhere; }
+.player-name, #statusBar { overflow-wrap: anywhere; }
+.online-board .auto-flip-toggle { display: none; }
+.square { touch-action: manipulation; }
+button:disabled { opacity: .55; cursor: default; }
+
+@media (max-width: 1000px) {
+    .online-board .game-container { display: contents; }
+    .online-board .board-wrapper { order: 1; }
+    .online-board #playerInfo { order: 2; }
+    .online-board .side-panel { order: 3; }
+}
+
+@media (max-width: 500px) {
+    .online-lobby { width: 100%; padding: 22px 12px; }
+    .online-board { --phone-board: min(320px, calc(100vw - 64px)); width: 100%; }
+    .online-board .board-wrapper { gap: 6px; }
+    .online-board .chess-board { width: var(--phone-board); height: var(--phone-board); }
+    .online-board .square { width: 100%; height: 100%; }
+    .online-board .eval-bar { width: 18px; height: var(--phone-board); }
+    .online-board .player-info { width: 100%; min-width: 0; gap: 8px; }
+    .online-board .player-avatar { width: 32px; height: 32px; flex: none; }
+    .online-board .player-details { min-width: 0; }
+    .online-board .timer { min-width: auto; }
+}
